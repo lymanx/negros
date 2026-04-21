@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Negros Island Sourcing Map v2 — BuyCoop</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --color-text-primary: #1a1a18;
+    --color-text-secondary: #5f5e5a;
+    --color-text-tertiary: #888780;
+    --color-background-primary: #ffffff;
+    --color-background-secondary: #f1efe8;
+    --color-border-tertiary: rgba(0,0,0,0.1);
+    --color-border-secondary: rgba(0,0,0,0.18);
+    --color-border-primary: rgba(0,0,0,0.28);
+    --border-radius-md: 8px;
+    --border-radius-lg: 12px;
+    --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-text-primary: #f0ede6;
+      --color-text-secondary: #a8a79f;
+      --color-text-tertiary: #6e6d68;
+      --color-background-primary: #1e1e1c;
+      --color-background-secondary: #272724;
+      --color-border-tertiary: rgba(255,255,255,0.08);
+      --color-border-secondary: rgba(255,255,255,0.14);
+      --color-border-primary: rgba(255,255,255,0.22);
+    }
+  }
+  body {
+    font-family: var(--font-sans);
+    background: var(--color-background-secondary);
+    color: var(--color-text-primary);
+    min-height: 100vh;
+    padding: 2rem 1.5rem;
+  }
+  .page-header {
+    margin-bottom: 1.5rem;
+    border-bottom: 0.5px solid var(--color-border-secondary);
+    padding-bottom: 1rem;
+  }
+  .page-header h1 {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+    margin-bottom: 3px;
+  }
+  .page-header p {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+  }
+  .page-header .meta {
+    font-size: 11px;
+    color: var(--color-text-tertiary);
+    margin-top: 6px;
+  }
+
+  /* --- widget styles --- */
+  .wrap{display:flex;gap:20px;padding:1rem 0;align-items:flex-start;flex-wrap:wrap;}
+  .left{flex:0 0 390px;min-width:0;}
+  .right{flex:1 1 250px;min-width:220px;}
+  .map-title{font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:3px;}
+  .map-sub{font-size:12px;color:var(--color-text-secondary);margin-bottom:10px;}
+  .ring-svg{width:100%;max-width:390px;display:block;cursor:pointer;}
+  .pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+  .pill{font-size:11px;padding:3px 10px;border-radius:10px;border:0.5px solid var(--color-border-secondary);color:var(--color-text-secondary);cursor:pointer;transition:background 0.12s;background:transparent;}
+  .pill.active{background:var(--color-background-secondary);color:var(--color-text-primary);font-weight:500;border-color:var(--color-border-primary);}
+  .pill:hover{background:var(--color-background-secondary);}
+  .leg-title{font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px;margin-top:14px;}
+  .leg-row{display:flex;align-items:center;gap:7px;margin-bottom:5px;font-size:12px;color:var(--color-text-primary);}
+  .ldot{width:11px;height:11px;border-radius:50%;flex-shrink:0;}
+  .btags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;}
+  .bt{display:inline-block;font-size:10px;font-weight:500;padding:2px 7px;border-radius:4px;}
+  .b-cs{background:#E6F1FB;color:#0C447C;}
+  .b-cc{background:#EAF3DE;color:#27500A;}
+  .b-hs{background:#FAEEDA;color:#633806;}
+  .b-wc{background:#EEEDFE;color:#3C3489;}
+  .b-mb{background:#F1EFE8;color:#5F5E5A;}
+  .card{background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-lg);padding:13px 15px;margin-top:10px;min-height:190px;}
+  .card-ring-lbl{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;margin-bottom:9px;}
+  .di{padding:6px 0;border-bottom:0.5px solid var(--color-border-tertiary);}
+  .di:last-child{border-bottom:none;}
+  .di-name{font-size:13px;font-weight:500;color:var(--color-text-primary);}
+  .di-loc{font-size:11px;color:var(--color-text-secondary);margin-top:1px;}
+  .di-note{font-size:11px;color:var(--color-text-tertiary);margin-top:1px;font-style:italic;}
+  .di-tags{margin-top:3px;display:flex;flex-wrap:wrap;gap:3px;}
+  .empty{font-size:13px;color:var(--color-text-secondary);padding:16px 0;}
+  .flag{font-size:10px;font-weight:500;padding:1px 6px;border-radius:3px;display:inline-block;margin-left:5px;}
+  .flag-new{background:#EAF3DE;color:#27500A;}
+  .flag-fix{background:#FAEEDA;color:#633806;}
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Negros Island — Sourceable Products by Distance Ring</h1>
+  <p>Concentric ring sourcing map anchored at Brgy Granada, Bacolod City · BuyCoop — The Co-operative Exchange</p>
+  <div class="meta">v2 · April 2026 · Incorporates corrected sugar sourcing split, new product entries from Negros product research files</div>
+</div>
+
+<h2 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Interactive map of producible and sourceable products on Negros Island, organized by corrected distance rings from Brgy Granada, Bacolod City.</h2>
+
+<div class="wrap">
+<div class="left">
+  <div class="map-title">Negros Island — sourceable products by distance from Granada, Bacolod</div>
+  <div class="map-sub">Click a ring or filter pill · v2 incorporates corrected sugar sourcing split and new product entries</div>
+  <div class="pills" id="pills"></div>
+
+  <svg class="ring-svg" viewBox="0 0 390 430" xmlns="http://www.w3.org/2000/svg" id="mapsvg" role="img" aria-label="Concentric ring sourcing map of Negros Island from Brgy Granada, Bacolod City">
+    <title>Negros Island sourcing rings v2</title>
+    <ellipse cx="195" cy="215" rx="162" ry="198" fill="#E1F5EE" stroke="#9FE1CB" stroke-width="1"/>
+    <circle cx="195" cy="163" r="26" fill="#B5D4F4" fill-opacity="0.5" stroke="#378ADD" stroke-width="1.8" id="r0" class="rc" data-ring="0" style="cursor:pointer"/>
+    <circle cx="195" cy="163" r="55" fill="#C0DD97" fill-opacity="0.28" stroke="#639922" stroke-width="1.3" stroke-dasharray="5 3" id="r1" class="rc" data-ring="1" style="cursor:pointer"/>
+    <circle cx="195" cy="163" r="90" fill="#FAC775" fill-opacity="0.2" stroke="#BA7517" stroke-width="1.3" stroke-dasharray="5 4" id="r2" class="rc" data-ring="2" style="cursor:pointer"/>
+    <circle cx="195" cy="163" r="128" fill="#F4C0D1" fill-opacity="0.16" stroke="#993556" stroke-width="1.2" stroke-dasharray="6 4" id="r3" class="rc" data-ring="3" style="cursor:pointer"/>
+    <circle cx="195" cy="163" r="165" fill="#CECBF6" fill-opacity="0.12" stroke="#534AB7" stroke-width="1" stroke-dasharray="7 5" id="r4" class="rc" data-ring="4" style="cursor:pointer"/>
+    <circle cx="195" cy="163" r="5.5" fill="#185FA5" stroke="white" stroke-width="1.8"/>
+    <text x="204" y="158" font-size="9.5" fill="#185FA5" font-weight="500">Granada / Bacolod</text>
+    <circle cx="183" cy="177" r="4" fill="#378ADD"/>
+    <circle cx="205" cy="174" r="4" fill="#378ADD"/>
+    <circle cx="193" cy="182" r="4" fill="#378ADD"/>
+    <circle cx="157" cy="148" r="4" fill="#639922"/>
+    <circle cx="229" cy="144" r="4" fill="#639922"/>
+    <circle cx="175" cy="132" r="4" fill="#639922"/>
+    <circle cx="213" cy="130" r="4" fill="#639922"/>
+    <circle cx="193" cy="126" r="4" fill="#639922"/>
+    <circle cx="141" cy="116" r="4" fill="#BA7517"/>
+    <circle cx="245" cy="119" r="4" fill="#BA7517"/>
+    <circle cx="193" cy="104" r="4" fill="#BA7517"/>
+    <circle cx="162" cy="109" r="4" fill="#BA7517"/>
+    <circle cx="223" cy="111" r="4" fill="#BA7517"/>
+    <circle cx="148" cy="197" r="4" fill="#993556"/>
+    <circle cx="238" cy="200" r="4" fill="#993556"/>
+    <circle cx="168" cy="212" r="4" fill="#993556"/>
+    <circle cx="220" cy="208" r="4" fill="#993556"/>
+    <circle cx="193" cy="82" r="4" fill="#993556"/>
+    <circle cx="172" cy="88" r="4" fill="#993556"/>
+    <circle cx="158" cy="253" r="4" fill="#534AB7"/>
+    <circle cx="228" cy="258" r="4" fill="#534AB7"/>
+    <circle cx="172" cy="278" r="4" fill="#534AB7"/>
+    <circle cx="193" cy="290" r="4" fill="#534AB7"/>
+    <circle cx="210" cy="272" r="4" fill="#534AB7"/>
+    <circle cx="193" cy="65" r="4" fill="#534AB7"/>
+    <text x="215" y="179" font-size="8.5" fill="#185FA5" opacity="0.85">0–15km</text>
+    <text x="244" y="152" font-size="8.5" fill="#3B6D11" opacity="0.85">15–40km</text>
+    <text x="274" y="135" font-size="8.5" fill="#854F0B" opacity="0.85">40–70km</text>
+    <text x="304" y="170" font-size="8.5" fill="#72243E" opacity="0.85">70–110km</text>
+    <text x="320" y="215" font-size="8.5" fill="#3C3489" opacity="0.85">110km+</text>
+    <text x="362" y="24" font-size="10" fill="#888780">N</text>
+    <line x1="367" y1="27" x2="367" y2="40" stroke="#888780" stroke-width="1"/>
+    <polygon points="363,27 367,17 371,27" fill="#888780" opacity="0.5"/>
+  </svg>
+</div>
+
+<div class="right">
+  <div class="leg-title">Distance rings</div>
+  <div class="leg-row"><span class="ldot" style="background:#378ADD"></span>0–15km · Bacolod metro &amp; foothills</div>
+  <div class="leg-row"><span class="ldot" style="background:#639922"></span>15–40km · Near hinterland</div>
+  <div class="leg-row"><span class="ldot" style="background:#BA7517"></span>40–70km · Industrial sugar belt</div>
+  <div class="leg-row"><span class="ldot" style="background:#993556"></span>70–110km · Highland &amp; mid-south</div>
+  <div class="leg-row"><span class="ldot" style="background:#534AB7"></span>110km+ · Far north &amp; south / Oriental</div>
+
+  <div class="leg-title">Brand tags</div>
+  <div class="btags">
+    <span class="bt b-cs">CoopShop</span>
+    <span class="bt b-cc">Co-op Café</span>
+    <span class="bt b-hs">House of Sauce</span>
+    <span class="bt b-wc">Workers Cellar</span>
+    <span class="bt b-mb">Multi-brand</span>
+  </div>
+
+  <div class="leg-title">Flags</div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+    <span class="flag flag-new">new</span><span style="font-size:11px;color:#5f5e5a;">Added from new research</span>
+  </div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px;">
+    <span class="flag flag-fix">corrected</span><span style="font-size:11px;color:#5f5e5a;">Position or profile revised</span>
+  </div>
+
+  <div class="card" id="detail-card">
+    <div class="empty">Click a ring on the map or a filter pill to see products for that zone.</div>
+  </div>
+</div>
+</div>
+
+<script>
+const rings = [
+  {
+    id:0, label:"Ring 0 · 0–15km · Bacolod metro & foothills", color:"#185FA5",
+    items:[
+      {name:"Piaya, barquillos, Napoleones", loc:"Bacolod / Silay heritage bakeries", note:null, brands:[{c:"b-cs",l:"CoopShop"}], flags:[]},
+      {name:"Organic vegetables & herbs", loc:"Granada & Murcia foothills", note:"Cool-climate produce; farm-to-table zone immediately adjacent to anchor", brands:[{c:"b-cs",l:"CoopShop"}], flags:["new"]},
+      {name:"Organic poultry (native chicken)", loc:"Granada / Murcia upland barangays", note:null, brands:[{c:"b-cs",l:"CoopShop"}], flags:["new"]},
+      {name:"ANP cooperative network", loc:"Bacolod — Association of Negros Producers", note:"Producer incubator; warm-intro channel to island-wide MSME suppliers", brands:[{c:"b-mb",l:"Multi-brand"}], flags:["new"]},
+      {name:"Artisanal textiles & handicrafts", loc:"Silay / Negros Showroom", note:"Buri & abaca weaving; not food — but cooperative structure confirmed", brands:[{c:"b-mb",l:"Multi-brand"}], flags:["new"]},
+    ]
+  },
+  {
+    id:1, label:"Ring 1 · 15–40km · Near hinterland", color:"#3B6D11",
+    items:[
+      {name:"Sinamak (spiced cane vinegar)", loc:"Talisay / Silay small producers", note:null, brands:[{c:"b-hs",l:"House of Sauce"}], flags:[]},
+      {name:"Cane vinegar (suka)", loc:"Murcia / Talisay cane farms", note:null, brands:[{c:"b-hs",l:"House of Sauce"}], flags:[]},
+      {name:"Rock salt (solar-evaporation)", loc:"Bago City, Brgy Sagasa", note:"Traditional hand-produced salt; direct House of Sauce brine input", brands:[{c:"b-hs",l:"House of Sauce"}], flags:["new"]},
+      {name:"Rice (Bago City)", loc:"Bago City — 'Rice Granary of Negros Occ.'", note:"Bago River Irrigation System; bulk rice is 18–30 month sourcing horizon", brands:[{c:"b-cs",l:"CoopShop"}], flags:["corrected"]},
+      {name:"Robusta coffee (Murcia)", loc:"Murcia foothills — fine-grade Robusta", note:"Closest coffee zone to Granada; cooperative structures present", brands:[{c:"b-cc",l:"Co-op Café"}], flags:["new"]},
+      {name:"Native chicken / livestock", loc:"Murcia barangay farms", note:null, brands:[{c:"b-cs",l:"CoopShop"}], flags:[]},
+    ]
+  },
+  {
+    id:2, label:"Ring 2 · 40–70km · Industrial sugar belt", color:"#854F0B",
+    items:[
+      {name:"Refined / industrial sugar", loc:"Victorias City — Victorias Milling Company", note:"Industrial-scale refined sugar; not cooperative muscovado — different sourcing profile", brands:[{c:"b-mb",l:"Multi-brand"}], flags:["corrected"]},
+      {name:"Puto Manapla", loc:"Manapla (~45km)", note:"Banana-leaf fermented rice cake; distinct local delicacy with identity story", brands:[{c:"b-cs",l:"CoopShop"}], flags:["new"]},
+      {name:"Blue swimming crabs / dried seafood", loc:"EB Magalona (~35km)", note:"Export-grade with mangrove ecosystem mgmt; CoopShop dried/fresh seafood anchor", brands:[{c:"b-cs",l:"CoopShop"}], flags:["new"]},
+      {name:"Buko (young coconut)", loc:"Cadiz area (entering this ring)", note:null, brands:[{c:"b-cs",l:"CoopShop"}], flags:[]},
+      {name:"Banana chips / dried banana", loc:"Escalante / Calatrava", note:null, brands:[{c:"b-cs",l:"CoopShop"}], flags:[]},
+      {name:"Biomass / bagasse by-products", loc:"Victorias Milling area", note:"Biofuel transition; not a food sourcing target but signals cooperative mill activity", brands:[{c:"b-mb",l:"Multi-brand"}], flags:["new"]},
+    ]
+  },
+  {
+    id:3, label:"Ring 3 · 70–110km · Highland & mid-south", color:"#72243E",
+    items:[
+      {name:"Cooperative muscovado / raw sugar", loc:"La Carlota, Binalbagan (~75–85km)", note:"Traditional unrefined sugar with cooperative mill structures — this is the 6–12 month transition trigger zone, not Victorias", brands:[{c:"b-cs",l:"CoopShop"}], flags:["corrected"]},
+      {name:"Robusta & Arabica coffee (DSB)", loc:"Don Salvador Benedicto (~70km)", note:"Named highland origin; Arabica possible at elevation; Robusta dominant. 84% island-wide supply deficit = early BuyCoop opportunity", brands:[{c:"b-cc",l:"Co-op Café"}], flags:["corrected"]},
+      {name:"Coffee (Kabankalan highlands)", loc:"Kabankalan hinterland (~90km)", note:"Cooperative farms confirmed; Robusta primary", brands:[{c:"b-cc",l:"Co-op Café"}], flags:[]},
+      {name:"Tuba / coconut wine", loc:"La Carlota / Binalbagan coastal", note:null, brands:[{c:"b-wc",l:"Workers Cellar"}], flags:[]},
+      {name:"Hot sauce / chili (artisan)", loc:"Kabankalan producers", note:null, brands:[{c:"b-hs",l:"House of Sauce"}], flags:[]},
+      {name:"Oysters", loc:"Hinigaran (~60–70km)", note:"Cold chain dependent; flag for future procurement window", brands:[{c:"b-cs",l:"CoopShop"}], flags:["new"]},
+      {name:"Potato cakes / bichokoy", loc:"Milas, Hinigaran", note:"Local delicacy; CoopShop shelf candidate", brands:[{c:"b-cs",l:"CoopShop"}], flags:["new"]},
+      {name:"Heritage / native rice (upland)", loc:"Murcia / La Castellana upland", note:null, brands:[{c:"b-cs",l:"CoopShop"}], flags:[]},
+    ]
+  },
+  {
+    id:4, label:"Ring 4 · 110km+ · Far north, deep south & Oriental", color:"#3C3489",
+    items:[
+      {name:"Dried fish / bulad (at scale)", loc:"Cadiz City (~65–80km boundary)", note:"Agrarian reform cooperative coffee diversification also active here", brands:[{c:"b-cs",l:"CoopShop"}], flags:["new"]},
+      {name:"Sustainable aquaculture & shellcraft", loc:"Sagay City (~83km) — Sagay Marine Reserve", note:"Marine-protected-area sourcing; premium positioning", brands:[{c:"b-cs",l:"CoopShop"}], flags:["new"]},
+      {name:"Processed peanut products (Bandi)", loc:"San Carlos City (~144km)", note:"First legume-based processed product on record for Negros", brands:[{c:"b-cs",l:"CoopShop"}], flags:["new"]},
+      {name:"Cacao / tablea", loc:"Mabinay, Negros Oriental (~130km+)", note:null, brands:[{c:"b-cc",l:"Co-op Café"}], flags:[]},
+      {name:"Coffee — highland cooperative", loc:"Valencia / Dumaguete area, Neg. Oriental", note:"Secondary coffee origin; longer logistics chain", brands:[{c:"b-cc",l:"Co-op Café"}], flags:[]},
+      {name:"Taro / gabi products", loc:"Vallehermoso, Negros Oriental", note:null, brands:[{c:"b-cs",l:"CoopShop"}], flags:[]},
+      {name:"Budbud Kabog (millet delicacy)", loc:"Dumaguete", note:"Millet-based; distinct Oriental specialty; low priority but unique shelf item", brands:[{c:"b-cs",l:"CoopShop"}], flags:["new"]},
+      {name:"Lambanog / local spirits", loc:"South Negros coastal towns", note:null, brands:[{c:"b-wc",l:"Workers Cellar"}], flags:[]},
+    ]
+  }
+];
+
+const bcls = {new:"flag flag-new","corrected":"flag flag-fix"};
+const blbls = {new:"new","corrected":"corrected"};
+
+function renderDetail(rid){
+  const r = rings[rid];
+  const card = document.getElementById("detail-card");
+  card.innerHTML = `<div class="card-ring-lbl" style="color:${r.color}">${r.label}</div>` +
+    r.items.map(it=>`<div class="di">
+      <div class="di-name">${it.name}${it.flags.map(f=>`<span class="${bcls[f]}">${blbls[f]}</span>`).join('')}</div>
+      <div class="di-loc">${it.loc}</div>
+      ${it.note?`<div class="di-note">${it.note}</div>`:''}
+      <div class="di-tags">${it.brands.map(b=>`<span class="bt ${b.c}">${b.l}</span>`).join('')}</div>
+    </div>`).join('');
+}
+
+const pillsEl = document.getElementById("pills");
+rings.forEach(r=>{
+  const p = document.createElement("span");
+  p.className="pill";
+  p.textContent=`Ring ${r.id}`;
+  p.dataset.ring=r.id;
+  p.addEventListener("click",()=>{
+    document.querySelectorAll(".pill").forEach(x=>x.classList.remove("active"));
+    p.classList.add("active");
+    renderDetail(r.id);
+  });
+  pillsEl.appendChild(p);
+});
+
+document.querySelectorAll(".rc").forEach(el=>{
+  el.addEventListener("click",()=>{
+    const rid=parseInt(el.dataset.ring);
+    document.querySelectorAll(".pill").forEach(p=>p.classList.toggle("active",parseInt(p.dataset.ring)===rid));
+    renderDetail(rid);
+  });
+});
+</script>
+</body>
+</html>
